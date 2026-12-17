@@ -12,6 +12,13 @@ import org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS
 class KoverCoverageParserTests {
 
     @Test
+    fun `missing measurements and invalid totals cannot earn coverage credit`() {
+        for ((missed, covered) in listOf(0L to 0L, -1L to 5L, Long.MAX_VALUE to 1L)) {
+            assertThat(KoverCoverageParser.parse("""<report><counter type="LINE" missed="$missed" covered="$covered"/></report>""")).isNull()
+        }
+    }
+
+    @Test
     fun `parses line and branch rates from a jacoco-format report with a doctype`() {
         val xml = """
             <?xml version="1.0" encoding="UTF-8"?>

@@ -1,5 +1,5 @@
 plugins {
-    id("sollecitom.kotlin-library-conventions")
+    id("sollecitom.kotlin-application-conventions")
 }
 
 dependencies {

@@ -1,10 +1,9 @@
 plugins {
-    id("sollecitom.kotlin-library-conventions")
+    id("sollecitom.kotlin-adapter-conventions")
 }
 
 dependencies {
     api(projects.kotlinModel)
 
-    testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.swissknife.test.utils)
 }

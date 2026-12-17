@@ -1,5 +1,5 @@
 plugins {
-    id("sollecitom.kotlin-library-conventions")
+    id("sollecitom.kotlin-wiring-conventions")
 }
 
 dependencies {
@@ -22,3 +22,11 @@ val fatJar = tasks.register<Jar>("fatJar") {
     dependsOn(configurations.runtimeClasspath)
     from({ configurations.runtimeClasspath.get().filter { it.name.endsWith("jar") }.map { zipTree(it) } })
 }
+
+val smokeTest by tasks.registering(JavaExec::class) {
+    group = "verification"
+    classpath(fatJar.flatMap { it.archiveFile })
+    args("--project", layout.projectDirectory.dir("src/test/resources/fixtures/clean").asFile.absolutePath)
+}
+
+tasks.check { dependsOn(smokeTest) }

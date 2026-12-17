@@ -27,19 +27,23 @@ object KoverCoverageParser {
             return null
         } ?: return null
 
+        if (root.tagName != "report") return null
         val counters = (0 until root.childNodes.length)
             .mapNotNull { root.childNodes.item(it) as? Element }
             .filter { it.tagName == "counter" }
-        val lineRate = counters.firstOrNull { it.getAttribute("type") == "LINE" }?.let(::rate) ?: return null
-        val branchRate = counters.firstOrNull { it.getAttribute("type") == "BRANCH" }?.let(::rate) ?: 1.0
+        val lineRate = counters.singleOrNull { it.getAttribute("type") == "LINE" }?.let(::rate) ?: return null
+        val branches = counters.filter { it.getAttribute("type") == "BRANCH" }
+        val branchRate = if (branches.isEmpty()) 1.0 else branches.singleOrNull()?.let(::rate) ?: return null
         return CoverageReport(lineRate = lineRate, branchRate = branchRate)
     }
 
     private fun rate(counter: Element): Double? {
-        val missed = counter.getAttribute("missed").toIntOrNull() ?: return null
-        val covered = counter.getAttribute("covered").toIntOrNull() ?: return null
+        val missed = counter.getAttribute("missed").toLongOrNull()?.takeIf { it >= 0 } ?: return null
+        val covered = counter.getAttribute("covered").toLongOrNull()?.takeIf { it >= 0 } ?: return null
+        if (covered > Long.MAX_VALUE - missed) return null
         val total = missed + covered
-        return if (total == 0) 1.0 else covered.toDouble() / total
+        if (total == 0L) return if (counter.getAttribute("type") == "BRANCH") 1.0 else null
+        return covered.toDouble() / total
     }
 }
 

@@ -30,7 +30,7 @@ update-internal-dependencies:
     bash ../scripts/update-internal-catalog-versions.sh .
 
 rebuild:
-    ./gradlew clean build --refresh-dependencies --rerun-tasks
+    bash ../scripts/update-internal-catalog-versions.sh . && ./gradlew clean build --refresh-dependencies --rerun-tasks
 
 update-dependencies:
     ./gradlew versionCatalogUpdate

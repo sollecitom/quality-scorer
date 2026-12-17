@@ -1,7 +1,7 @@
 [versions]
 kotlin = "2.4.20"
-sollecitom-gradle-plugins = "1.0.58"
-sollecitom-swissknife = "1.0.81"
+sollecitom-gradle-plugins = "1.0.59"
+sollecitom-swissknife = "1.0.82"
 kotlinx-coroutines = "1.11.0"
 palantir-git-plugin = "5.2.0"
 
