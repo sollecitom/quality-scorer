@@ -1,3 +1,6 @@
+import groovy.json.JsonSlurper
+import java.nio.file.Files
+
 plugins {
     id("sollecitom.kotlin-wiring-conventions")
 }
@@ -25,8 +28,25 @@ val fatJar = tasks.register<Jar>("fatJar") {
 
 val smokeTest by tasks.registering(JavaExec::class) {
     group = "verification"
+    description = "Verify that the packaged CLI gives the clean fixture full credit."
     classpath(fatJar.flatMap { it.archiveFile })
-    args("--project", layout.projectDirectory.dir("src/test/resources/fixtures/clean").asFile.absolutePath)
+
+    val fixture = layout.projectDirectory.dir("src/test/resources/fixtures/clean")
+    val report = layout.buildDirectory.file("reports/smokeTest/score.json").get().asFile
+    inputs.dir(fixture)
+    outputs.file(report)
+    args("--project", fixture.asFile, "--coverage", fixture.file("coverage.xml").asFile, "--out", report)
+
+    doFirst { Files.deleteIfExists(report.toPath()) }
+    doLast {
+        val result = JsonSlurper().parse(report) as Map<*, *>
+        val rules = (result["rules"] as List<*>).map { it as Map<*, *> }
+        check((result["reward"] as Number).toDouble() == 1.0 &&
+            rules.any { it["id"] == "coverage" && (it["score"] as Number).toDouble() == 1.0 } &&
+            rules.all { (it["findings"] as List<*>).isEmpty() }) {
+            "Expected full credit and no findings for the clean fixture. See $report"
+        }
+    }
 }
 
 tasks.check { dependsOn(smokeTest) }
